@@ -15,10 +15,48 @@ function formatNomorWA($nomor) {
 
 function kirimWhatsApp($target, $pesan) {
     // ⚠️ GANTI VALUE INI DENGAN TOKEN FONNTE ASLI DARI DASHBOARD FONNTE.COM
-    $token = "1x2K8nBvLQUFZsKzGT7V"; 
+    $token = "DkZS32M6vhx7nkXNkFjL"; 
     $endpoint = "https://api.fonnte.com/send";
 
     $targetFormatted = formatNomorWA($target);
+
+    if (!function_exists('curl_init')) {
+        if (!ini_get('allow_url_fopen')) {
+            return [
+                'status' => false,
+                'message' => 'Ekstensi cURL tidak tersedia dan allow_url_fopen dinonaktifkan.'
+            ];
+        }
+
+        $payload = http_build_query([
+            'target' => $targetFormatted,
+            'message' => $pesan,
+        ]);
+
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'POST',
+                'header' => "Authorization: $token\r\n" .
+                    "Content-Type: application/x-www-form-urlencoded\r\n" .
+                    "Content-Length: " . strlen($payload) . "\r\n",
+                'content' => $payload,
+                'timeout' => 30,
+                'ignore_errors' => true,
+            ],
+            'ssl' => [
+                'verify_peer' => false,
+                'verify_peer_name' => false,
+            ],
+        ]);
+
+        $response = @file_get_contents($endpoint, false, $context);
+        if ($response === false) {
+            return ['status' => false, 'message' => 'Gagal menghubungi API Fonnte.'];
+        }
+
+        $decoded = json_decode($response, true);
+        return is_array($decoded) ? $decoded : ['status' => false, 'message' => 'Respons API Fonnte tidak valid.'];
+    }
 
     $curl = curl_init();
 

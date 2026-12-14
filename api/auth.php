@@ -203,6 +203,6 @@ try {
         exit;
     }
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
     echo json_encode(['status' => false, 'message' => 'Error: ' . $e->getMessage()]);
 }

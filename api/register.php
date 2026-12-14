@@ -81,7 +81,7 @@ try {
         echo json_encode(['status' => false, 'message' => 'Gagal menyimpan data ke database.']);
     }
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
     echo json_encode([
         'status'  => false,
         'message' => 'Terjadi kesalahan server: ' . $e->getMessage()
